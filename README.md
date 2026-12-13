@@ -59,3 +59,10 @@ Open `index.html` in a browser. Everything runs locally.
 ## Status
 
 Built 13 Dec 2026, upgraded to v1000.0 the same day. Not published anywhere — not on GitHub, not on Google Drive, not on Gumroad.
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
