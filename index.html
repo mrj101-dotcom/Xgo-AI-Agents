@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="1000.0">
+<meta name="description" content="Xgo AI Agents v1000.0 — Reliable AI Agents. A demo-only platform page showing how durable agents plan, run, recover from a hiccup and finish the job. No real backend, no real API calls.">
+<title>Xgo AI Agents v1000.0 — Reliable AI Agents</title>
+<style>
+  :root{
+    --bg:#0b0f14; --bg2:#10161e; --surface:#131b25; --surface2:#182230;
+    --border:#243244; --text:#e8eef5; --muted:#9fb0c3; --muted2:#7d8fa3;
+    --accent:#4cc2a1; --accent2:#5aa9ff; --warn:#f5b544; --bad:#f26d6d; --good:#4cc2a1;
+    --okbg:#12241e; --selected:#12241e; --logbg:#0a0f16; --headerbg:#0b0f14;
+    --radius:14px; --max:1120px;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f7fa; --bg2:#e9eef3; --surface:#ffffff; --surface2:#eef2f6;
+    --border:#cfd9e3; --text:#12202e; --muted:#4a5d70; --muted2:#6b7d90;
+    --accent:#0e8a6d; --accent2:#1d6fd1; --warn:#8a5b00; --bad:#b3261e; --good:#0e8a6d;
+    --okbg:#dcf0e8; --selected:#d9efe8; --logbg:#eef2f6; --headerbg:#f4f7fa;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;overflow-x:hidden}
+  a{color:var(--accent2)}
+  h1,h2,h3{line-height:1.15;margin:0 0 .5rem}
+  p{margin:0 0 1rem}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#06231b;padding:10px 16px;border-radius:0 0 10px 0;font-weight:700;z-index:50}
+  .skip:focus{left:0}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:var(--headerbg);border-bottom:1px solid var(--border)}
+  .bar{display:flex;align-items:center;gap:18px;min-height:64px}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:1.15rem;letter-spacing:.02em;white-space:nowrap}
+  .logo-mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#06121c;font-weight:900;font-size:1.05rem}
+  nav.main{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  nav.main::-webkit-scrollbar{display:none}
+  nav.main a{color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap;font-size:.95rem}
+  nav.main a:hover{color:var(--text);background:var(--surface)}
+  .menu-btn{display:none;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+  .btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:700;font-size:1rem;
+    padding:13px 22px;border-radius:10px;line-height:1.2;text-align:center}
+  .btn-primary{background:var(--accent);color:#06231b}
+  .btn-primary:hover{background:#63d3b2}
+  html[data-theme="light"] .btn-primary{color:#ffffff}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .btn-small{padding:9px 16px;font-size:.92rem}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  header .btn{flex:0 0 auto}
+
+  /* Hero */
+  .hero{padding:72px 0 56px;background:
+    radial-gradient(720px 340px at 78% -10%,rgba(90,169,255,.20),transparent 60%),
+    radial-gradient(640px 320px at 12% 0%,rgba(76,194,161,.16),transparent 60%),var(--bg2);
+    border-bottom:1px solid var(--border)}
+  html[data-theme="light"] .hero{background:
+    radial-gradient(720px 340px at 78% -10%,rgba(29,111,209,.12),transparent 60%),
+    radial-gradient(640px 320px at 12% 0%,rgba(14,138,109,.12),transparent 60%),var(--bg2)}
+  .eyebrow{display:inline-block;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;margin-bottom:18px}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.02em;max-width:14ch}
+  .hero h1 span{color:var(--accent)}
+  .hero .lede{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);max-width:56ch}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 18px}
+  .hero-note{font-size:.9rem;color:var(--muted2)}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .stat b{display:block;font-size:1.6rem;line-height:1.1}
+  .stat span{color:var(--muted);font-size:.92rem}
+
+  /* Sections */
+  section{padding:56px 0}
+  section.alt{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .kicker{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+  section h2{font-size:clamp(1.6rem,3.6vw,2.2rem);letter-spacing:-.01em}
+  .section-lede{color:var(--muted);max-width:62ch}
+  .grid{display:grid;gap:16px}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column}
+  .card h3{font-size:1.15rem}
+  .card p{color:var(--muted);margin-bottom:0}
+  .card .icon{font-size:1.6rem;line-height:1;margin-bottom:12px}
+  .card .tag{align-self:flex-start;font-size:.78rem;font-weight:700;color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:3px 9px;margin-bottom:10px}
+
+  /* Demo */
+  .demo-shell{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .demo-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+  .demo-head h3{margin:0;font-size:1.15rem}
+  .pill{margin-left:auto;font-size:.85rem;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+  .pill.idle{color:var(--muted)}
+  .pill.running{color:var(--accent2);border-color:var(--accent2)}
+  .pill.error{color:var(--bad);border-color:var(--bad)}
+  .pill.recovering{color:var(--warn);border-color:var(--warn)}
+  .pill.done{color:var(--good);border-color:var(--good)}
+  .demo-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .demo-left{padding:20px;border-right:1px solid var(--border)}
+  .demo-right{padding:20px;background:var(--bg2)}
+  .task-list{display:grid;gap:10px;margin-bottom:16px}
+  .task{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--bg2);color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:13px 14px;cursor:pointer;font:inherit}
+  .task:hover{border-color:var(--accent)}
+  .task[aria-pressed="true"]{border-color:var(--accent);background:var(--selected)}
+  .task b{display:block}
+  .task span{color:var(--muted);font-size:.9rem}
+  .task input{margin-top:3px;accent-color:var(--accent)}
+  .demo-controls{display:flex;gap:10px;flex-wrap:wrap}
+  .shortcuts{font-size:.88rem;color:var(--muted2);margin:12px 0 0}
+  .shortcuts kbd{background:var(--surface2);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font:inherit;font-weight:700;color:var(--text)}
+  .progress{height:10px;background:var(--bg);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:16px 0 6px}
+  .progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s ease}
+  .progress-label{font-size:.88rem;color:var(--muted);margin:0}
+  .steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:.95rem}
+  .steps .dot{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted2);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;margin-top:1px}
+  .steps li.running .dot{border-color:var(--accent2);color:var(--accent2)}
+  .steps li.done .dot{border-color:var(--good);background:var(--good);color:#06231b}
+  .steps li.failed .dot{border-color:var(--bad);background:var(--bad);color:#fff}
+  .steps li.recovered .dot{border-color:var(--warn);background:var(--warn);color:#231a06}
+  .steps li small{display:block;color:var(--muted)}
+  .log-label{font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:340px;overflow-y:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem}
+  .log li{background:var(--logbg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+  .log time{color:var(--muted2);margin-right:8px}
+  .log .ok{color:var(--good)} .log .err{color:var(--bad)} .log .warn{color:var(--warn)} .log .info{color:var(--accent2)}
+  .demo-summary{margin-top:16px;background:var(--okbg);border:1px solid var(--accent);border-radius:10px;padding:14px 16px}
+  .demo-summary[hidden]{display:none}
+  .demo-summary h4{margin:0 0 6px}
+  .demo-summary p{margin:0;color:var(--muted)}
+  .demo-summary .btn{margin-top:12px}
+  .copy-note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+
+  /* Run history */
+  .history{margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .history-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .history-head h3{margin:0}
+  .history-head .btn{margin-left:auto}
+  .history-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .history-list li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:.93rem}
+  .history-list b{color:var(--text)}
+  .history-list time{color:var(--muted2);font-size:.85rem}
+  .history-list .rec{color:var(--warn);font-size:.85rem}
+
+  /* Learn more */
+  .learn-search{margin:0 0 18px}
+  .learn-search input{background:var(--bg2);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:12px 14px;font:inherit;width:100%;max-width:420px}
+  .learn-search input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+  details[hidden]{display:none}
+  details summary{cursor:pointer;font-weight:700;font-size:1.02rem}
+  details p{color:var(--muted);margin:.7rem 0 0}
+  .no-match{color:var(--muted);margin:0 0 12px}
+  .no-match[hidden]{display:none}
+  .limits{background:#1d1414;border:1px solid #4a2b2b;border-radius:var(--radius);padding:22px;margin-top:24px}
+  html[data-theme="light"] .limits{background:#fdf0f0;border-color:#e3b7b7}
+  .limits h3{margin-bottom:8px}
+  .limits p{color:var(--muted);margin-bottom:0}
+
+  /* Pricing */
+  .price-card{max-width:560px;margin:0 auto;text-align:center}
+  .price{font-size:3rem;font-weight:800;line-height:1;margin:10px 0 4px}
+  .price span{font-size:1rem;font-weight:400;color:var(--muted)}
+  .price-list{list-style:none;padding:0;margin:18px 0;text-align:left;display:grid;gap:8px;color:var(--muted)}
+  .price-list li::before{content:"✓ ";color:var(--good);font-weight:800}
+
+  /* Form */
+  form.demo-form{display:grid;gap:14px;max-width:560px}
+  label{font-weight:600;font-size:.95rem;display:grid;gap:6px}
+  input[type="text"],input[type="email"],textarea{background:var(--bg2);border:1px solid var(--border);border-radius:9px;color:var(--text);
+    padding:12px 14px;font:inherit;width:100%}
+  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .form-note{font-size:.88rem;color:var(--muted2);margin:0}
+  .confirm{background:var(--okbg);border:1px solid var(--accent);border-radius:10px;padding:18px 20px;max-width:560px}
+  .confirm[hidden]{display:none}
+  .confirm h3{margin-bottom:6px}
+  .confirm p{color:var(--muted);margin-bottom:0}
+
+  footer{border-top:1px solid var(--border);padding:32px 0;color:var(--muted2);font-size:.9rem}
+  footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:820px){
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .demo-body{grid-template-columns:1fr}
+    .demo-left{border-right:0;border-bottom:1px solid var(--border)}
+    .hero-stats{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:620px){
+    .grid-3,.grid-2{grid-template-columns:1fr}
+    .hero{padding:52px 0 40px}
+    section{padding:40px 0}
+    .hero-stats{grid-template-columns:1fr}
+    .bar{gap:10px}
+    .menu-btn{display:inline-block;margin-left:auto}
+    nav.main{display:none;order:3;flex-basis:100%;margin-left:0;flex-direction:column;overflow-x:visible;padding-bottom:6px}
+    nav.main.open{display:flex}
+    .bar{flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+    header .btn{margin-left:auto}
+    header .btn.theme-btn{margin-left:0}
+    .hero-actions .btn{flex:1 1 100%}
+    .demo-controls .btn{flex:1 1 100%}
+    .pill{margin-left:0}
+    .history-head .btn{margin-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .progress i{transition:none}
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Xgo AI Agents — home"><span class="logo-mark" aria-hidden="true">X</span>Xgo&nbsp;AI&nbsp;Agents</a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav class="main" id="mainNav" aria-label="Main">
+      <a href="#platform">Platform</a>
+      <a href="#demo">Live demo</a>
+      <a href="#features">Features</a>
+      <a href="#learn">Learn more</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <button type="button" class="btn btn-ghost btn-small theme-btn" id="themeBtn" aria-pressed="false">Light theme</button>
+    <a class="btn btn-primary btn-small" href="#request">Request a demo</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <div class="hero" id="top">
+    <div class="wrap">
+      <span class="eyebrow">Xgo AI Agents · v1000.0 · Demo only</span>
+      <h1>Reliable <span>AI Agents</span> that finish the job.</h1>
+      <p class="lede">Xgo AI Agents are durable agents: they plan the work, run it step by step, remember exactly where they left off, and pick themselves back up when something goes wrong — so a long job still lands, even if a step stumbles along the way.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">Try the live demo</a>
+        <a class="btn btn-ghost" href="#learn">Learn more</a>
+      </div>
+      <p class="hero-note">No account needed. The demo below runs entirely in this page — simulated data only, nothing is sent anywhere.</p>
+      <div class="hero-stats" aria-label="Demo figures">
+        <div class="stat"><b>6 jobs</b><span>six demo jobs, each with its own 5-step plan and a simulated recovery</span></div>
+        <div class="stat"><b>1 hiccup</b><span>simulated on purpose — then recovered, not restarted</span></div>
+        <div class="stat"><b>0 sent</b><span>no real backend, no real API calls, no data leaves this page</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE DEMO -->
+  <section id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <p class="kicker">Live demo · simulated</p>
+      <h2 id="demo-title">Watch an agent plan, run, stumble — and recover</h2>
+      <p class="section-lede">Pick a job, press <strong>Run the agent</strong>, and follow the live log. The agent writes a plan first, runs each step in order, hits one simulated hiccup, retries that step safely, and finishes with a short summary. Nothing here is real: every step, error and result is made up inside this page.</p>
+
+      <div class="demo-shell">
+        <div class="demo-head">
+          <h3>Agent run — demo workspace</h3>
+          <span class="pill idle" id="statusPill" role="status">Idle — ready</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-left">
+            <fieldset class="task-list" id="taskList" style="border:0;padding:0;margin:0 0 16px">
+              <legend class="visually-hidden">Choose a demo job</legend>
+              <button type="button" class="task" data-task="summary" aria-pressed="true">
+                <input type="radio" name="task" checked tabindex="-1" aria-hidden="true">
+                <span><b>Draft a weekly summary</b><span>Read 12 demo notes, pick the highlights, draft a one-page summary.</span></span>
+              </button>
+              <button type="button" class="task" data-task="inbox" aria-pressed="false">
+                <input type="radio" name="task" tabindex="-1" aria-hidden="true">
+                <span><b>Tidy a demo inbox</b><span>Sort 8 demo messages, file 3 of them, and flag 1 for a human.</span></span>
+              </button>
+              <button type="button" class="task" data-task="route" aria-pressed="false">
+                <input type="radio" name="task" tabindex="-1" aria-hidden="true">
+                <span><b>Plan a demo delivery route</b><span>Order 5 demo stops, check the demo weather, and write the run sheet.</span></span>
+              </button>
+              <button type="button" class="task" data-task="brief" aria-pressed="false">
+                <input type="radio" name="task" tabindex="-1" aria-hidden="true">
+                <span><b>Prepare a demo meeting brief</b><span>Gather 4 demo agenda items, check the numbers, and draft the brief.</span></span>
+              </button>
+              <button type="button" class="task" data-task="facts" aria-pressed="false">
+                <input type="radio" name="task" tabindex="-1" aria-hidden="true">
+                <span><b>Gather demo facts for a report</b><span>Answer 6 demo questions, verify the sources, and compile a fact sheet.</span></span>
+              </button>
+              <button type="button" class="task" data-task="followup" aria-pressed="false">
+                <input type="radio" name="task" tabindex="-1" aria-hidden="true">
+                <span><b>Draft a demo follow-up email</b><span>Read the demo meeting notes, list 3 agreed actions, and draft the email.</span></span>
+              </button>
+            </fieldset>
+            <div class="demo-controls">
+              <button type="button" class="btn btn-primary" id="runBtn">Run the agent</button>
+              <button type="button" class="btn btn-ghost" id="resetBtn">Reset demo</button>
+            </div>
+            <p class="shortcuts">Keyboard: <kbd>R</kbd> run the agent · <kbd>1</kbd>–<kbd>6</kbd> pick a job · <kbd>C</kbd> copy the run summary</p>
+            <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+            <p class="progress-label" id="progressLabel">0 of 5 steps done · 0% complete</p>
+            <ol class="steps" id="stepList" aria-label="Planned steps"></ol>
+            <div class="demo-summary" id="demoSummary" hidden>
+              <h4 id="summaryHeading" tabindex="-1">Run complete — summary</h4>
+              <p id="summaryText"></p>
+              <button type="button" class="btn btn-ghost btn-small" id="copySummaryBtn">Copy run summary</button>
+              <p class="copy-note" id="copyNote" role="status"></p>
+            </div>
+          </div>
+          <div class="demo-right">
+            <p class="log-label">Live log</p>
+            <ul class="log" id="liveLog" role="log" aria-live="polite">
+              <li><time>00:00</time><span class="info">Agent ready. Pick a job and press “Run the agent”.</span></li>
+              <li><time>00:00</time><span>Demo only — every entry below is simulated in this page.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="history" id="historyBox" aria-labelledby="historyTitle">
+        <div class="history-head">
+          <h3 id="historyTitle">Recent runs</h3>
+          <button type="button" class="btn btn-ghost btn-small" id="clearHistoryBtn">Clear history</button>
+        </div>
+        <p class="form-note" id="historyEmpty">No runs yet — run the demo and finished runs will be listed here. Saved only in this browser (localStorage), newest first, up to 10 kept.</p>
+        <ul class="history-list" id="historyList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORM / HOW IT WORKS -->
+  <section id="platform" class="alt" aria-labelledby="platform-title">
+    <div class="wrap">
+      <p class="kicker">The platform</p>
+      <h2 id="platform-title">How a reliable agent works</h2>
+      <p class="section-lede">Most agents forget where they were the moment something breaks. Xgo AI Agents are built the other way around: the plan, the progress and the next step are all written down as the run goes, so a hiccup costs a retry — not a restart.</p>
+      <div class="grid grid-3" style="margin-top:28px">
+        <div class="card"><span class="icon" aria-hidden="true">📋</span><h3>1 · Plan first</h3><p>The agent breaks a job into small, checkable steps before it starts, so you can see what it intends to do — and stop it if the plan looks wrong.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">▶️</span><h3>2 · Run step by step</h3><p>Each step runs in order and records what happened. Finished steps stay finished; the agent never silently redoes work it already completed.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">💾</span><h3>3 · Remember where it left off</h3><p>Progress is saved as the run goes. If the page closes or a step fails, the agent can pick up from the last good step instead of starting over.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">🔁</span><h3>4 · Retry safely</h3><p>A failed step is retried on its own, with a short pause first. Retries are bounded — the agent tries again a set number of times, then asks a human.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">🧑‍💻</span><h3>5 · Ask a human when it matters</h3><p>For anything irreversible or unclear, the agent pauses and hands the decision to a person, with the full log attached so nothing is a mystery.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">📜</span><h3>6 · Show its work</h3><p>Every run leaves a plain-language log: what was planned, what ran, what failed, what recovered. You can read the whole story after the fact.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="kicker">Features</p>
+      <h2 id="features-title">Built for long jobs, not just quick chats</h2>
+      <p class="section-lede">A chat answer is done in seconds. Real work takes hours, crosses tools, and hits snags. These features are for that kind of work.</p>
+      <div class="grid grid-3" style="margin-top:28px">
+        <div class="card"><span class="tag">Durable runs</span><h3>Runs that survive interruptions</h3><p>Long jobs keep going across pauses and hiccups. The agent resumes from its last saved step — no lost work, no silent restarts.</p></div>
+        <div class="card"><span class="tag">Step plans</span><h3>Plans you can read</h3><p>Every job starts as a short, visible plan. Edit the plan, approve it, or let the agent run it — the steps are always on show.</p></div>
+        <div class="card"><span class="tag">Safe retries</span><h3>Bounded, logged retries</h3><p>When a step fails, the agent waits, retries that step only, and writes the failure into the log. It never retries forever.</p></div>
+        <div class="card"><span class="tag">Human checkpoints</span><h3>People stay in charge</h3><p>Set checkpoints where the agent must stop and wait for a human — before sending, spending, or deleting anything.</p></div>
+        <div class="card"><span class="tag">Clear logs</span><h3>A log for every run</h3><p>Plain-language logs show the plan, each step, each retry and the final result, so any run can be checked after the fact.</p></div>
+        <div class="card"><span class="tag">Your tools</span><h3>Works beside your tools</h3><p>Agents are designed to sit alongside the tools a team already uses — reading, drafting and filing — with each action logged.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARN MORE -->
+  <section id="learn" class="alt" aria-labelledby="learn-title">
+    <div class="wrap">
+      <p class="kicker">Learn more</p>
+      <h2 id="learn-title">What “reliable” actually means here</h2>
+      <p class="section-lede">Reliable does not mean “never fails”. It means: when something fails, the failure is small, visible, and recoverable — and the job still gets finished.</p>
+      <div class="learn-search" style="margin-top:28px">
+        <label class="visually-hidden" for="learnSearch">Search the learn-more answers</label>
+        <input type="text" id="learnSearch" placeholder="Search the answers — e.g. keyboard, durable, human…" autocomplete="off">
+      </div>
+      <p class="no-match" id="learnNoMatch" hidden>No answers match that search. Try a different word.</p>
+      <div id="learnList">
+        <details>
+          <summary>What is a durable agent?</summary>
+          <p>A durable agent is one whose progress is saved as it works. If it stops — a failed step, a closed tab, a lost connection — it can start again from the last step it finished, instead of from the beginning. The demo on this page shows that idea in miniature: one step fails on purpose, the agent retries just that step, and the run completes.</p>
+        </details>
+        <details>
+          <summary>What kinds of jobs suit an agent like this?</summary>
+          <p>Jobs with several steps, a clear end point, and work that can be checked as it goes: drafting a summary from notes, sorting and filing messages, preparing a run sheet, gathering facts for a report. Jobs that need a human judgement call in the middle suit agents with checkpoints — the agent does the legwork and a person makes the call.</p>
+        </details>
+        <details>
+          <summary>What should an agent never do on its own?</summary>
+          <p>Send messages, move money, delete records, or publish anything in your name without a human checkpoint. A reliable agent pauses for those decisions and shows you exactly what it is about to do first.</p>
+        </details>
+        <details>
+          <summary>How does the agent remember where it left off?</summary>
+          <p>It writes down its progress as it goes — the plan, each finished step, and the next step to run. In this demo that record lives in the page while you watch, and finished runs are also saved in your browser's local storage under “Recent runs”, so you can see what ran even after the page reloads. A real deployment would keep the same kind of record in durable storage on the server, so a run could resume on another machine too.</p>
+        </details>
+        <details>
+          <summary>Can I run more than one job at a time?</summary>
+          <p>The demo runs one job at a time, on purpose: it is easier to follow the plan, the log and the recovery when only one run is moving. Finished runs are kept in the “Recent runs” list below the demo, so you can compare jobs after the fact. A real platform would run jobs in parallel and queue them, with the same per-run log for each one.</p>
+        </details>
+        <details>
+          <summary>What keyboard shortcuts does this page offer?</summary>
+          <p>Press <strong>R</strong> to run the agent, <strong>1</strong> to <strong>6</strong> to pick a demo job, and <strong>C</strong> to copy the run summary once a run has finished. Shortcuts do nothing while you are typing in a form field. The page also has a skip link to jump straight to the content, and the live log is announced politely to screen readers.</p>
+        </details>
+        <details>
+          <summary>Is this page a real agent platform?</summary>
+          <p>No — this is a demo page, v1000.0. The agent in the demo is simulated: it runs a fixed script inside your browser, with made-up data, no backend and no real API calls. It shows the shape of a reliable agent — plan, run, recover, finish — so you can see the idea working before any real platform is built.</p>
+        </details>
+      </div>
+      <div class="limits">
+        <h3>Honest limits — please read</h3>
+        <p><strong>Demo only.</strong> No real backend, no real API calls, no accounts, no data sent anywhere. The demo agent, its jobs, its error and its results are all simulated in this page. This is not a hosted service, not a guarantee of uptime or accuracy, and not a promise that a real agent would behave the same way. A real deployment would need a real backend, real tool connections, and human checkpoints for anything that matters.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <p class="kicker">Pricing</p>
+      <h2 id="pricing-title" style="text-align:center">One simple price</h2>
+      <div class="card price-card" style="margin-top:28px">
+        <span class="tag" style="align-self:center">Demo · v1000.0</span>
+        <div class="price">US$19<span> suggested · one-time</span></div>
+        <p style="color:var(--muted)">For this demo page and its simulated agent — yours to open, run and learn from, in your own browser.</p>
+        <ul class="price-list">
+          <li>Single-file page — no install, no server, no account</li>
+          <li>Working simulated agent demo with live log and recovery</li>
+          <li>Features, learn-more and honest-limits sections</li>
+          <li>Dark and light themes, phone and desktop layouts</li>
+          <li>Six demo jobs, run history, keyboard shortcuts, copyable run summary</li>
+        </ul>
+        <a class="btn btn-primary" href="#demo">Try the demo free</a>
+        <p class="form-note" style="margin-top:14px">Not published anywhere yet. No payment is taken on this page.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUEST A DEMO -->
+  <section id="request" class="alt" aria-labelledby="request-title">
+    <div class="wrap">
+      <p class="kicker">Request a demo</p>
+      <h2 id="request-title">Want to see more?</h2>
+      <p class="section-lede">Leave your details and we will be in touch about a walkthrough. This form sends nothing anywhere — submitting it only shows a confirmation on this page.</p>
+      <form class="demo-form" id="demoForm" style="margin-top:28px" novalidate>
+        <label>Your name
+          <input type="text" id="fName" name="name" autocomplete="name" required placeholder="Joel Garland">
+        </label>
+        <label>Email
+          <input type="email" id="fEmail" name="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label>Team or company <span style="color:var(--muted2);font-weight:400">(optional)</span>
+          <input type="text" id="fOrg" name="org" autocomplete="organization" placeholder="Xgo">
+        </label>
+        <label>What would you like the agent to do? <span style="color:var(--muted2);font-weight:400">(optional)</span>
+          <textarea id="fMsg" name="message" rows="4" placeholder="e.g. Draft a weekly summary from my notes"></textarea>
+        </label>
+        <p class="form-note" id="formError" role="alert" hidden></p>
+        <div><button type="submit" class="btn btn-primary">Request a demo</button></div>
+        <p class="form-note">In-app only. No email is sent, no data leaves this page, nothing is stored.</p>
+      </form>
+      <div class="confirm" id="formConfirm" hidden tabindex="-1">
+        <h3>Thanks — request noted in this page only</h3>
+        <p id="confirmText"></p>
+        <p style="margin-top:8px">Nothing was sent or stored. To make a real enquiry, contact Xgo directly — this demo form is for show only.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong style="color:var(--text)">Xgo AI Agents</strong> · v1000.0 · Demo only — simulated agent, no real backend, no real API calls, nothing sent anywhere.</div>
+    <div>Original Xgo design, words and art. Not affiliated with any other agent platform.</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* Xgo AI Agents v1000.0 — demo only. No real backend, no real API calls, no
+   external requests. The "agent" below is a fixed, simulated script that runs
+   in this page with made-up data. Version numbers are labels: see README.md
+   for the changelog grouped by milestone. */
+(function () {
+  var VERSION = "1000.0";
+  var HISTORY_KEY = "xgo-agents-history";
+  var THEME_KEY = "xgo-agents-theme";
+  var HISTORY_MAX = 10;
+
+  var TASKS = {
+    summary: {
+      title: "Draft a weekly summary",
+      steps: [
+        { label: "Read 12 demo notes", note: "Skim the week's demo notes and pull out the key points." },
+        { label: "Pick the highlights", note: "Choose the 5 items that matter most this week." },
+        { label: "Check the figures", note: "Cross-check the demo figures against the notes. This step hits a simulated hiccup the first time.", failFirst: true },
+        { label: "Draft the one-page summary", note: "Write the summary in plain language, highlights first." },
+        { label: "Save the draft and report back", note: "File the draft in the demo workspace and write the final summary." }
+      ],
+      done: "Weekly summary drafted from 12 demo notes — 5 highlights, figures checked, draft saved in the demo workspace."
+    },
+    inbox: {
+      title: "Tidy a demo inbox",
+      steps: [
+        { label: "Read 8 demo messages", note: "Open each demo message and note what it needs." },
+        { label: "Sort into demo folders", note: "File messages by topic: notes, invoices, follow-ups." },
+        { label: "File 3 items", note: "Move 3 filed items into their folders. This step hits a simulated hiccup the first time.", failFirst: true },
+        { label: "Flag 1 message for a human", note: "One message needs a person's call — flag it and stop, don't guess." },
+        { label: "Write the tidy-up report", note: "Summarise what was filed, what was flagged, and what is left." }
+      ],
+      done: "Demo inbox tidied — 8 messages read, 3 filed, 1 flagged for a human, report written."
+    },
+    route: {
+      title: "Plan a demo delivery route",
+      steps: [
+        { label: "List the 5 demo stops", note: "Gather the demo addresses and time windows." },
+        { label: "Order the stops", note: "Sort the stops into the shortest sensible order." },
+        { label: "Check the demo weather", note: "Look up the demo forecast for the route. This step hits a simulated hiccup the first time.", failFirst: true },
+        { label: "Write the run sheet", note: "Write stop order, times and notes into one run sheet." },
+        { label: "Hand over the run sheet", note: "Share the run sheet and confirm the route is ready." }
+      ],
+      done: "Demo delivery route planned — 5 stops in order, demo weather checked, run sheet handed over."
+    },
+    brief: {
+      title: "Prepare a demo meeting brief",
+      steps: [
+        { label: "Gather the 4 demo agenda items", note: "Collect the agenda items for the demo meeting." },
+        { label: "Read the demo notes from last time", note: "Check what was agreed at the last demo meeting." },
+        { label: "Check the demo numbers", note: "Cross-check the demo figures for the brief. This step hits a simulated hiccup the first time.", failFirst: true },
+        { label: "Draft the one-page brief", note: "Write the brief: agenda, numbers, decisions needed." },
+        { label: "Share the brief and list open questions", note: "Send the brief to the demo attendees and list what is still open." }
+      ],
+      done: "Demo meeting brief prepared — 4 agenda items, numbers checked, brief shared with open questions listed."
+    },
+    facts: {
+      title: "Gather demo facts for a report",
+      steps: [
+        { label: "List the 6 demo questions", note: "Write down the questions the report needs answered." },
+        { label: "Search the demo notes", note: "Find the facts in the demo notes and drafts." },
+        { label: "Verify the demo source", note: "Check each fact against its demo source. This step hits a simulated hiccup the first time.", failFirst: true },
+        { label: "Compile the fact sheet", note: "Put the verified facts into one sheet, source beside each one." },
+        { label: "Hand over the fact sheet with sources", note: "Share the fact sheet so the report writer can check everything." }
+      ],
+      done: "Demo facts gathered — 6 questions answered, sources verified, fact sheet handed over."
+    },
+    followup: {
+      title: "Draft a demo follow-up email",
+      steps: [
+        { label: "Read the demo meeting notes", note: "Open the notes from the demo meeting." },
+        { label: "List the 3 agreed actions", note: "Pull out the actions, owners and due dates." },
+        { label: "Draft the follow-up email", note: "Write the email in plain language, actions first. This step hits a simulated hiccup the first time.", failFirst: true },
+        { label: "Read the draft back for errors", note: "Check names, dates and actions against the notes." },
+        { label: "Save the draft and report back", note: "Save the draft in the demo workspace and confirm it is ready." }
+      ],
+      done: "Demo follow-up email drafted — 3 agreed actions listed, draft checked and saved."
+    }
+  };
+  var TASK_ORDER = ["summary", "inbox", "route", "brief", "facts", "followup"];
+
+  var state = { status: "idle", task: "summary", done: 0, failedOnce: false, running: false, timer: null };
+  var clock = 0;
+  /* Pausable timer: demo timers pause while the tab is hidden, so a hidden
+     tab does not burn through the run unseen. Only one pending wait at a time. */
+  var pending = null;
+
+  function $(id) { return document.getElementById(id); }
+  function els(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  /* Cached DOM lookups — queried once, reused everywhere. */
+  var pill = $("statusPill"), bar = $("progressBar"), label = $("progressLabel"),
+      stepList = $("stepList"), logEl = $("liveLog"), summaryBox = $("demoSummary"),
+      summaryText = $("summaryText"), summaryHeading = $("summaryHeading"),
+      runBtn = $("runBtn"), resetBtn = $("resetBtn"),
+      copyBtn = $("copySummaryBtn"), copyNote = $("copyNote"),
+      historyList = $("historyList"), historyEmpty = $("historyEmpty"),
+      clearHistoryBtn = $("clearHistoryBtn"),
+      themeBtn = $("themeBtn"), menuBtn = $("menuBtn"), mainNav = $("mainNav"),
+      learnSearch = $("learnSearch"), learnNoMatch = $("learnNoMatch"),
+      learnItems = els("#learnList details"),
+      taskBtns = els(".task");
+
+  function stamp() {
+    clock += 7;
+    var m = Math.floor(clock / 60), s = clock % 60;
+    return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+  }
+  function log(msg, kind) {
+    var li = document.createElement("li");
+    var t = document.createElement("time"); t.textContent = stamp();
+    var span = document.createElement("span"); if (kind) span.className = kind;
+    span.textContent = msg;
+    li.appendChild(t); li.appendChild(span);
+    logEl.appendChild(li);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function setStatus(status, text) {
+    state.status = status;
+    pill.className = "pill " + status;
+    pill.textContent = text;
+  }
+  function renderSteps() {
+    var task = TASKS[state.task];
+    stepList.innerHTML = "";
+    task.steps.forEach(function (step, i) {
+      var li = document.createElement("li");
+      var cls = "pending";
+      if (i < state.done) cls = "done";
+      else if (i === state.done && state.status === "running") cls = "running";
+      else if (i === state.done && (state.status === "error" || state.status === "recovering")) cls = (state.status === "error" ? "failed" : "recovered");
+      li.className = cls;
+      var dot = document.createElement("span"); dot.className = "dot";
+      dot.textContent = cls === "done" ? "✓" : (cls === "failed" ? "!" : (i + 1));
+      var body = document.createElement("div");
+      var b = document.createElement("b"); b.textContent = step.label;
+      var small = document.createElement("small"); small.textContent = step.note;
+      body.appendChild(b); body.appendChild(small);
+      li.appendChild(dot); li.appendChild(body);
+      stepList.appendChild(li);
+    });
+    var pct = Math.round((state.done / TASKS[state.task].steps.length) * 100);
+    bar.style.width = pct + "%";
+    label.textContent = state.done + " of " + TASKS[state.task].steps.length + " steps done · " + pct + "% complete";
+  }
+  function setTask(id) {
+    if (state.running) return;
+    if (!TASKS[id]) return;
+    state.task = id;
+    taskBtns.forEach(function (btn) {
+      var on = btn.getAttribute("data-task") === id;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      var radio = btn.querySelector("input"); if (radio) radio.checked = on;
+    });
+    resetDemo(true);
+    log("Job selected: " + TASKS[id].title + ".", "info");
+    renderSteps();
+  }
+  function clearPending() {
+    if (pending) {
+      if (pending.id) clearTimeout(pending.id);
+      pending = null;
+    }
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+  }
+  function resetDemo(keepLog) {
+    clearPending();
+    state.running = false; state.done = 0; state.failedOnce = false;
+    runBtn.disabled = false;
+    summaryBox.hidden = true;
+    copyNote.textContent = "";
+    setStatus("idle", "Idle — ready");
+    if (!keepLog) {
+      logEl.innerHTML = "";
+      clock = 0;
+      log("Demo reset. Pick a job and press “Run the agent”.", "info");
+    }
+    renderSteps();
+  }
+  function startTimer(ms, resolve) {
+    var rec = { resolve: resolve, remaining: ms, startedAt: Date.now(), id: null };
+    pending = rec;
+    if (!document.hidden) {
+      rec.id = setTimeout(function () { pending = null; resolve(); }, ms);
+    }
+  }
+  function wait(ms) {
+    return new Promise(function (resolve) { startTimer(ms, resolve); });
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!pending) return;
+    if (document.hidden) {
+      if (pending.id) {
+        clearTimeout(pending.id);
+        pending.remaining -= (Date.now() - pending.startedAt);
+        if (pending.remaining < 0) pending.remaining = 0;
+        pending.id = null;
+      }
+    } else if (!pending.id) {
+      pending.startedAt = Date.now();
+      pending.id = setTimeout(function () { var r = pending; pending = null; r.resolve(); }, pending.remaining);
+    }
+  });
+
+  /* ---- Run history (localStorage, this browser only) ---- */
+  function readHistory() {
+    try {
+      var raw = window.localStorage.getItem(HISTORY_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function writeHistory(list) {
+    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable — history just stays in memory for this visit */ }
+  }
+  function getHistory() { return readHistory(); }
+  function saveRun(taskId) {
+    var list = readHistory();
+    list.unshift({ task: taskId, title: TASKS[taskId].title, finishedAt: new Date().toISOString(), steps: TASKS[taskId].steps.length, recovered: true });
+    if (list.length > HISTORY_MAX) list.length = HISTORY_MAX;
+    writeHistory(list);
+    renderHistory();
+  }
+  function renderHistory() {
+    var list = readHistory();
+    historyList.innerHTML = "";
+    historyEmpty.hidden = list.length !== 0;
+    list.forEach(function (entry) {
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = entry.title;
+      var time = document.createElement("time");
+      var d = new Date(entry.finishedAt);
+      time.textContent = isNaN(d.getTime()) ? entry.finishedAt : d.toLocaleString();
+      time.setAttribute("datetime", entry.finishedAt);
+      var rec = document.createElement("span"); rec.className = "rec";
+      rec.textContent = "· " + entry.steps + " steps · 1 hiccup recovered";
+      li.appendChild(b); li.appendChild(time); li.appendChild(rec);
+      historyList.appendChild(li);
+    });
+  }
+  function clearHistory() {
+    try { window.localStorage.removeItem(HISTORY_KEY); } catch (e) { /* ignore */ }
+    renderHistory();
+  }
+  clearHistoryBtn.addEventListener("click", clearHistory);
+
+  /* ---- Theme toggle (dark default, choice saved) ---- */
+  function applyTheme(theme) {
+    var light = theme === "light";
+    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+    themeBtn.textContent = light ? "Dark theme" : "Light theme";
+    themeBtn.setAttribute("aria-pressed", light ? "true" : "false");
+  }
+  function getTheme() {
+    return document.documentElement.getAttribute("data-theme") || "dark";
+  }
+  function setTheme(theme) {
+    applyTheme(theme === "light" ? "light" : "dark");
+    try { window.localStorage.setItem(THEME_KEY, getTheme()); } catch (e) { /* ignore */ }
+  }
+  themeBtn.addEventListener("click", function () {
+    setTheme(getTheme() === "light" ? "dark" : "light");
+  });
+  (function initTheme() {
+    var saved = null;
+    try { saved = window.localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
+    applyTheme(saved === "light" ? "light" : "dark");
+  })();
+
+  /* ---- Mobile menu ---- */
+  menuBtn.addEventListener("click", function () {
+    var open = mainNav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  els("#mainNav a").forEach(function (a) {
+    a.addEventListener("click", function () {
+      mainNav.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  /* ---- Learn-more search (debounced) ---- */
+  var searchTimer = null;
+  function filterLearn(q) {
+    q = (q || "").trim().toLowerCase();
+    var visible = 0;
+    learnItems.forEach(function (d) {
+      var show = !q || d.textContent.toLowerCase().indexOf(q) > -1;
+      d.hidden = !show;
+      if (show) visible++;
+    });
+    learnNoMatch.hidden = visible !== 0;
+    return visible;
+  }
+  learnSearch.addEventListener("input", function () {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { filterLearn(learnSearch.value); }, 150);
+  });
+
+  /* ---- Copy run summary ---- */
+  function summaryFullText() {
+    if (summaryBox.hidden) return "";
+    return "Xgo AI Agents — " + TASKS[state.task].title + ": " + summaryText.textContent;
+  }
+  function copySummary() {
+    var text = summaryFullText();
+    if (!text) return "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        copyNote.textContent = "Copied to clipboard.";
+      }, function () {
+        copyNote.textContent = "Clipboard unavailable here — the summary text is shown above.";
+      });
+    } else {
+      copyNote.textContent = "Clipboard unavailable here — the summary text is shown above.";
+    }
+    return text;
+  }
+  copyBtn.addEventListener("click", copySummary);
+
+  /* ---- Keyboard shortcuts (ignored while typing in a field) ---- */
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    var key = (e.key || "").toLowerCase();
+    if (key === "r") { e.preventDefault(); runDemo(); }
+    else if (key >= "1" && key <= "6") { setTask(TASK_ORDER[Number(key) - 1]); }
+    else if (key === "c") { if (!summaryBox.hidden) copySummary(); }
+  });
+
+  function runDemo(opts) {
+    opts = opts || {};
+    var fast = !!opts.fast;
+    var delay = fast ? 0 : 420;
+    if (state.running) return Promise.resolve(false);
+    state.running = true; state.done = 0; state.failedOnce = false;
+    runBtn.disabled = true;
+    summaryBox.hidden = true;
+    copyNote.textContent = "";
+    var task = TASKS[state.task];
+    setStatus("running", "Planning…");
+    log("Agent starting: " + task.title + ".", "info");
+    log("Plan written — " + task.steps.length + " steps: " + task.steps.map(function (s) { return s.label; }).join(" → ") + ".", "info");
+    renderSteps();
+    var chain = Promise.resolve();
+    task.steps.forEach(function (step, i) {
+      chain = chain.then(function () {
+        setStatus("running", "Running — step " + (i + 1) + " of " + task.steps.length);
+        log("Step " + (i + 1) + ": " + step.label + "…");
+        renderSteps();
+        return wait(delay);
+      }).then(function () {
+        if (step.failFirst && !state.failedOnce) {
+          state.failedOnce = true;
+          setStatus("error", "Step failed — retrying");
+          renderSteps();
+          log("Step " + (i + 1) + " failed: simulated timeout reaching the demo service. No data lost — earlier steps are safe.", "err");
+          log("Pausing briefly, then retrying step " + (i + 1) + " only (not restarting the run).", "warn");
+          setStatus("recovering", "Recovering — retrying step " + (i + 1));
+          return wait(delay).then(function () {
+            log("Retry worked — step " + (i + 1) + ": " + step.label + " — done.", "ok");
+            state.done = i + 1;
+            setStatus("running", "Running — recovered");
+            renderSteps();
+          });
+        }
+        log("Step " + (i + 1) + " done: " + step.label + ".", "ok");
+        state.done = i + 1;
+        renderSteps();
+        return null;
+      });
+    });
+    return chain.then(function () {
+      state.running = false;
+      runBtn.disabled = false;
+      setStatus("done", "Done — run complete");
+      summaryText.textContent = task.done + " One step failed once and was retried safely; nothing was restarted.";
+      summaryBox.hidden = false;
+      log("Run complete: " + task.done, "ok");
+      renderSteps();
+      saveRun(state.task);
+      summaryHeading.focus();
+      return true;
+    });
+  }
+
+  taskBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () { setTask(btn.getAttribute("data-task")); });
+  });
+  runBtn.addEventListener("click", function () { runDemo(); });
+  resetBtn.addEventListener("click", function () { resetDemo(false); });
+
+  /* Request-a-demo form: local only. No send, no storage. */
+  var form = $("demoForm"), err = $("formError"), confirmBox = $("formConfirm"), confirmText = $("confirmText");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("fName").value.trim();
+    var email = $("fEmail").value.trim();
+    if (!name || !email || email.indexOf("@") < 1 || email.indexOf(".") < 1) {
+      err.hidden = false;
+      err.textContent = "Please add your name and a valid email address — this is just a local check, nothing is sent.";
+      return;
+    }
+    err.hidden = true;
+    confirmText.textContent = "Thanks, " + name + " — your request for a demo walkthrough (" + email + ") was noted on this page only. Nothing was sent or stored.";
+    confirmBox.hidden = false;
+    confirmBox.focus();
+    form.reset();
+  });
+
+  renderSteps();
+  renderHistory();
+  window.XGO_AGENTS = {
+    version: VERSION,
+    tasks: Object.keys(TASKS),
+    getState: function () { return { status: state.status, task: state.task, done: state.done, running: state.running }; },
+    setTask: setTask,
+    runDemo: runDemo,
+    resetDemo: resetDemo,
+    logCount: function () { return logEl.children.length; },
+    getHistory: getHistory,
+    clearHistory: clearHistory,
+    copySummary: copySummary,
+    getTheme: getTheme,
+    setTheme: setTheme,
+    filterLearn: filterLearn
+  };
+})();
+</script>
+</body>
+</html>
